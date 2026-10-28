@@ -70,6 +70,29 @@ when the application is unavailable. For headless use, install the Linux lock
 where applicable and select `CDT_AUTOCAD_BACKEND=ezdxf`.
 See [reproducible installation](docs/REPRODUCIBLE_BASELINE.md).
 
+## On-Demand Workstation Execution (PC 171)
+
+Theo chính sách của hệ thống, máy trạm PC 171 **không tự ý khởi động dịch vụ chạy ngầm**. Khi AI Agent cần thao tác với AutoCAD, Agent sẽ tự khởi động dịch vụ bằng script được cung cấp sẵn trong source code:
+
+- **Windows Batch Script (CMD / PowerShell):**
+  ```cmd
+  scripts\start_service.bat [PORT] [TRANSPORT]
+  :: Mặc định: PORT=8811, TRANSPORT=streamable-http
+  scripts\start_service.bat 8811 streamable-http
+  ```
+
+- **Bash Shell Script (Git Bash / WSL / Remote SSH):**
+  ```bash
+  ./scripts/start_service.sh [PORT] [TRANSPORT]
+  # Ví dụ chạy Streamable HTTP trên cổng 8811:
+  ./scripts/start_service.sh 8811 streamable-http
+  ```
+
+Agent có thể kích hoạt từ xa qua SSH:
+```bash
+ssh truon@192.168.1.171 "bash /mnt/pc-dev/CDT/CDT-AutoCAD/scripts/start_service.sh 8811 streamable-http"
+```
+
 ## Use safely
 
 1. Discover `help`, `system_status` and `system_capabilities`.
