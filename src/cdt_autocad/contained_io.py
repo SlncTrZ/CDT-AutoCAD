@@ -616,7 +616,7 @@ else:
 
 def _anchor(path: Path, settings: Settings) -> Any:
     if os.name == "nt":
-        assert _WindowsAnchor is not None
+        assert _WindowsAnchor is not None  # noqa: S101 -- internal invariant, not caller-input validation
         return _WindowsAnchor(path, settings)
     return _PosixAnchor(path, settings)
 

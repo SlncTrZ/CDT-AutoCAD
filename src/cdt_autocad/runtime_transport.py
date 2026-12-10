@@ -539,7 +539,7 @@ def _post_json(
 ) -> tuple[int, bytes]:
     """Blocking HTTP POST executed inside a worker thread (no new dependencies)."""
     raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
-    request = urllib.request.Request(
+    request = urllib.request.Request(  # noqa: S310 -- URL is the validated loopback runtime endpoint from Settings
         url,
         data=raw,
         method="POST",
@@ -557,7 +557,7 @@ def _post_json(
 
 
 def _get_json(url: str, *, token: str, timeout_s: float) -> tuple[int, bytes]:
-    request = urllib.request.Request(
+    request = urllib.request.Request(  # noqa: S310 -- URL is the validated loopback runtime endpoint from Settings
         url, method="GET", headers={"Authorization": f"Bearer {token}"}
     )
     try:

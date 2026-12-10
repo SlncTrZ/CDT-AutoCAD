@@ -86,7 +86,7 @@ class SubprocessWorkerLauncher:
         stdout_handle = stdout_path.open("ab", buffering=0)
         stderr_handle = stderr_path.open("ab", buffering=0)
         try:
-            process = subprocess.Popen(
+            process = subprocess.Popen(  # noqa: S603 -- argv is a fixed literal; no caller input reaches the command
                 [
                     self.worker_python,
                     "-m",
@@ -307,7 +307,7 @@ class SupervisorProxyApp:
             raise ValueError("request_timeout_seconds must be > 0")
         self.supervisor = supervisor
         self.auth_token = auth_token
-        self._client = upstream_client or httpx.AsyncClient(timeout=None)
+        self._client = upstream_client or httpx.AsyncClient(timeout=None)  # noqa: S113 -- per-request timeout is enforced by asyncio.wait_for at the proxy call site
         self._max_concurrent_requests = max_concurrent_requests
         self._max_request_body_bytes = max_request_body_bytes
         self._request_timeout_seconds = request_timeout_seconds

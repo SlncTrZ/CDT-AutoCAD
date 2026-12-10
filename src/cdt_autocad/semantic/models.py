@@ -117,7 +117,7 @@ class MutationOutcome(str, Enum):
 
 
 class ValidationStatus(str, Enum):
-    PASS = "PASS"
+    PASS = "PASS"  # noqa: S105 -- status enum label, not a credential
     FAIL = "FAIL"
     STATE_DRIFT = "STATE_DRIFT"
     STATE_UNCERTAIN = "STATE_UNCERTAIN"

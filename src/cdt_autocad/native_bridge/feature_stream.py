@@ -304,7 +304,7 @@ class FeatureStreamExecutor(NativeLogicalBatchExecutor):
                         pids,
                         created_seen=created_seen,
                     )
-                    assert isinstance(pids, list)
+                    assert isinstance(pids, list)  # noqa: S101 -- internal invariant, not caller-input validation
                     for pid in pids:
                         if pid not in affected_seen:
                             affected_seen.add(pid)

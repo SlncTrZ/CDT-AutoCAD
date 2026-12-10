@@ -214,7 +214,7 @@ def _ensure_autocad_type_library() -> bool:
                 attributes[0], attributes[1], attributes[3], attributes[4]
             )
             return True
-        except Exception:
+        except Exception:  # noqa: S112 -- best-effort probe; a failed candidate is simply skipped
             continue
     return False
 
@@ -510,22 +510,22 @@ def _capture_window_png(hwnd: int) -> bytes:
         if bitmap is not None:
             try:
                 win32gui.DeleteObject(bitmap.GetHandle())
-            except Exception:
+            except Exception:  # noqa: S110 -- best-effort GDI cleanup; failure here is already terminal
                 pass
         if memory_dc is not None:
             try:
                 memory_dc.DeleteDC()
-            except Exception:
+            except Exception:  # noqa: S110 -- best-effort GDI cleanup; failure here is already terminal
                 pass
         if source_dc is not None:
             try:
                 source_dc.DeleteDC()
-            except Exception:
+            except Exception:  # noqa: S110 -- best-effort GDI cleanup; failure here is already terminal
                 pass
         if hwnd_dc is not None:
             try:
                 win32gui.ReleaseDC(hwnd, hwnd_dc)
-            except Exception:
+            except Exception:  # noqa: S110 -- best-effort GDI cleanup; failure here is already terminal
                 pass
 
 
@@ -577,7 +577,7 @@ class ComBackend(AutoCADBackend):
         if _COM_IMPORTS_OK:
             try:
                 pythoncom.CoUninitialize()
-            except Exception:
+            except Exception:  # noqa: S110 -- best-effort COM teardown; failure here is already terminal
                 pass
 
     def shutdown(self) -> None:
@@ -587,7 +587,7 @@ class ComBackend(AutoCADBackend):
         generation = self._generation
         try:
             executor.submit(self._teardown_generation, generation)
-        except Exception:
+        except Exception:  # noqa: S110 -- best-effort executor teardown; shutdown continues regardless
             pass
         executor.shutdown(wait=False)
         self._executor = None
@@ -1873,7 +1873,7 @@ class ComBackend(AutoCADBackend):
                     minimum = list(box["min"])
                     maximum = list(box["max"])
                     continue
-                assert maximum is not None
+                assert maximum is not None  # noqa: S101 -- internal invariant, not caller-input validation
                 minimum = [min(minimum[i], box["min"][i]) for i in range(3)]
                 maximum = [max(maximum[i], box["max"][i]) for i in range(3)]
             bounding_box = None if minimum is None else {"min": minimum, "max": maximum}
@@ -2246,7 +2246,7 @@ class ComBackend(AutoCADBackend):
                     raise cleanup_error from creation_error
                 raise
 
-            assert boundary is not None and hatch is not None
+            assert boundary is not None and hatch is not None  # noqa: S101 -- internal invariant, not caller-input validation
             try:
                 self._delete_com_object_verified(
                     boundary, space, context="hatch_create boundary"
@@ -2484,7 +2484,7 @@ class ComBackend(AutoCADBackend):
         if not wanted:
             raise ValueError("layer name must not be empty")
         normalized_color = self._validate_color(color)
-        assert normalized_color is not None
+        assert normalized_color is not None  # noqa: S101 -- internal invariant, not caller-input validation
 
         def _sync() -> LayerInfo:
             doc = self._doc()
@@ -3178,7 +3178,7 @@ class ComBackend(AutoCADBackend):
                         raise StateConflictError(reason) from restore_error
             if creation_error is not None:
                 raise creation_error
-            assert result is not None
+            assert result is not None  # noqa: S101 -- internal invariant, not caller-input validation
             return result
 
         result = await self._run(_sync)
@@ -4107,7 +4107,7 @@ class ComBackend(AutoCADBackend):
                 if selection is not None:
                     try:
                         selection.Delete()
-                    except Exception:
+                    except Exception:  # noqa: S110 -- best-effort COM cleanup; failure here is already terminal
                         pass
 
         await self._run(_sync, may_mutate_document=False)

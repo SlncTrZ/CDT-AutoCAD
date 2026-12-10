@@ -82,7 +82,7 @@ line-length = 100
 target-version = "py311"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "W", "UP", "B"]
+select = ["E", "F", "I", "W", "UP", "B", "S"]
 ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
@@ -92,3 +92,11 @@ ignore = ["E501"]
 "src/cdt_autocad/semantic/models.py" = ["UP042"]
 # The standalone Windows demo bootstraps repo/src before importing the installed provider package.
 "scripts/run_marketing_integrity_demo.py" = ["E402"]
+# Tests assert by design (S101) and use fixed-argv subprocesses, fixture
+# credentials, loopback test servers and temp files; bandit rules do not apply
+# to test code, which is never shipped.
+"tests/**/*.py" = ["S"]
+# Acceptance scripts are operator tools run by hand, not shipped code: they
+# assert as checks, swallow errors in best-effort cleanup, and spawn fixed-argv
+# subprocesses. Bandit rules apply to src/ only.
+"scripts/**/*.py" = ["S"]

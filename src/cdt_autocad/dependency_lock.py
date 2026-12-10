@@ -63,7 +63,7 @@ def generate_lock(repo_root: str | Path, *, output: str | Path | None = None) ->
     if not target.is_absolute():
         target = root / target
     requirements = collect_lock_requirements(root / "pyproject.toml")
-    subprocess.run(
+    subprocess.run(  # noqa: S603 -- argv is a fixed literal; no caller input reaches the command
         [
             sys.executable,
             "-m",

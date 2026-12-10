@@ -397,7 +397,7 @@ class WorkstationRuntimeAgent:
                 else:
                     self._send(200, envelope)
 
-            def log_message(self, *args: Any) -> None:
+            def log_message(self, format: str, *args: Any) -> None:
                 pass  # quiet by design; heartbeat/discovery carry observability
 
         server = ThreadingHTTPServer((self._config.host, self._config.port), _Handler)

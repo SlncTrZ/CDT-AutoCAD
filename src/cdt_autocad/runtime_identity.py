@@ -143,7 +143,7 @@ def probe_native_bridge_status(*, timeout_ms: int = 500) -> dict[str, Any]:
     connect_timeout_ms = max(50, min(timeout_ms, 1_000))
     hard_timeout_seconds = max(0.25, connect_timeout_ms / 1000.0 + 0.75)
     try:
-        completed = subprocess.run(
+        completed = subprocess.run(  # noqa: S603 -- argv is a fixed literal; no caller input reaches the command
             [
                 sys.executable,
                 "-m",

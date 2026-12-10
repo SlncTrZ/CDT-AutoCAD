@@ -1,4 +1,4 @@
-"""FastMCP entrypoint for the CDT_Engineer AutoCAD provider.
+"""FastMCP entrypoint for the CDT-AutoCAD provider.
 Wing: code | Topic: autocad-a2 | Updated: 2026-10-03 20:45
 """
 
@@ -646,7 +646,7 @@ def _classify_error(exc: Exception) -> tuple[str, dict[str, Any], str] | None:
 def _consume_background_mutation(task: asyncio.Task[Any]) -> None:
     try:
         task.result()
-    except BaseException:
+    except BaseException:  # noqa: S110 -- best-effort background-task consumption; failure is already terminal
         pass
 
 
@@ -722,7 +722,7 @@ def create_mcp(
         from .backends.remote_runtime import RemoteAutoCADRuntimeAdapter
         from .runtime_transport import RemoteRuntimeTransport
 
-        assert settings.runtime_token_file is not None
+        assert settings.runtime_token_file is not None  # noqa: S101 -- internal invariant, not caller-input validation
         token = settings.runtime_token_file.read_text().strip()
         local_runtime = RemoteAutoCADRuntimeAdapter(
             RemoteRuntimeTransport(settings.runtime_endpoint, token),

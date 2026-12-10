@@ -335,7 +335,7 @@ class EzdxfBackend(AutoCADBackend):
             return
         try:
             task.result()
-        except BaseException:
+        except BaseException:  # noqa: S110 -- best-effort uncertain-task cleanup; failure is already terminal
             pass
         self._uncertain_task = None
 
@@ -1232,7 +1232,7 @@ class EzdxfBackend(AutoCADBackend):
         if not wanted:
             raise ValueError("layer name must not be empty")
         normalized_color = self._validate_color(color)
-        assert normalized_color is not None
+        assert normalized_color is not None  # noqa: S101 -- internal invariant, not caller-input validation
 
         def _sync() -> LayerInfo:
             doc = self._require_doc()

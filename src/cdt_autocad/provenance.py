@@ -90,8 +90,8 @@ def hash_source_tree(repo_root: str | Path, roots: Iterable[Path]) -> str:
 
 
 def _git(repo_root: Path, *args: str) -> bytes:
-    result = subprocess.run(
-        ["git", *args],
+    result = subprocess.run(  # noqa: S603 -- argv is a fixed literal; no caller input reaches the command
+        ["git", *args],  # noqa: S607 -- fixed system binary with literal args from internal call sites
         cwd=repo_root,
         check=True,
         capture_output=True,
@@ -108,7 +108,7 @@ def _autocad_process_state() -> dict[str, Any]:
             "observation": "not_windows",
         }
     result = subprocess.run(
-        ["tasklist", "/FI", "IMAGENAME eq acad.exe", "/FO", "CSV", "/NH"],
+        ["tasklist", "/FI", "IMAGENAME eq acad.exe", "/FO", "CSV", "/NH"],  # noqa: S607 -- fixed system binary with literal args; Windows-only diagnostic
         check=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
