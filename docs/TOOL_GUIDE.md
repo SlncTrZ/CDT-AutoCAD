@@ -29,6 +29,52 @@ features**. Native micro-chunks themselves are not artificially delayed; the bri
 one batch mutation per AutoCAD Idle tick so the application remains responsive while a feature grows
 on screen.
 
+## Tool tiers and discovery
+
+Call tools in tiers. Discovery first, then read, then write, then verify and
+seal. No tier is skipped in a production workflow: a write without a prior
+`system_capabilities` check, or without a caller-planned predecessor
+fingerprint, fails closed or is refused before mutation.
+
+- **Tier 0 — Discovery.** `help`, `system_status`, `system_capabilities`.
+  `system_capabilities` returns the machine-readable backend capability map —
+  call it before any mutation to check which CAD operations the active backend
+  supports. `help` returns this guide plus the contract SHA-256 for human/agent
+  operating guidance. There is no separate catalog/search tool: discovery is
+  these two tools plus the complete inventory in
+  [Complete tool inventory](#complete-tool-inventory) below.
+- **Tier 1 — Read and plan.** Read-only query tools (`object_list`,
+  `object_get`, `object_count`, `object_query`, `object_measure`,
+  `object_intersections`, `drawing_extents`, `document_info`,
+  `document_dependencies`, `layer_list`, `layout_list`, `viewport_list`,
+  `xref_list`, `block_list`, `metadata_get`, `metadata_query`,
+  `native_integrity_status`, `solid_inspect`, `view_screenshot`) and
+  `native_document_identity_initialize` (exactly once, for a new empty drawing).
+  Retain the active `document_pid` + `document_fp` as the planned predecessor.
+- **Tier 2 — Write.** `feature_execute` (the preferred production entry point)
+  or the `batch_*` primitives, entity/dimension creation, object edits,
+  layer/block/XREF/layout/viewport/solid writes and `metadata_set`. Every
+  strong-integrity write takes the caller-planned `document_pid` +
+  `expected_parent_fp`.
+- **Tier 3 — Verify, save and seal.** Re-inspect with Tier 1 tools, then
+  `document_save` / `document_save_as`, `document_export_pdf` and
+  `artifact_seal`. A mutation is only accepted once its receipt reads
+  `COMMITTED_VERIFIED` (or `ROLLED_BACK_VERIFIED` after exact recovery).
+
+### Naming exceptions
+
+All tool names follow `<domain>_<action>[_<target>]` except three documented
+single-segment exceptions, which are intentionally **not** renamed — renaming
+would break the `autocad-generic-v1` contract:
+
+- `help` — Tier 0 discovery (this guide + contract SHA-256);
+- `undo` — transaction primitive (undo the last accepted step);
+- `redo` — transaction primitive (redo an undone step).
+
+Each of the three carries a `Disambiguation:` statement in its tool
+description stating when to use it instead of the similarly named
+alternatives.
+
 ## Feature-based Chunks Streaming
 
 ### `feature_execute`
@@ -306,6 +352,54 @@ provider treats unknown completion as a state-integrity event rather than blindl
 - credentials are configuration only and are never returned by tools;
 - unsupported capabilities fail explicitly;
 - a state marked uncertain, rollback-failed or commit-integrity-failed blocks dependent mutation.
+
+## Complete tool inventory
+
+Every public tool (87) is listed here exactly once, grouped by the guide section that documents it. Names are the contract: `PUBLIC_TOOL_COUNT = 87` (`src/cdt_autocad/contract_identity.py`).
+
+### Discovery and runtime
+
+`help`, `system_capabilities`, `system_status`
+
+### Identity and integrity
+
+`native_document_identity_initialize`, `native_integrity_status`
+
+### Documents and artifacts
+
+`artifact_seal`, `document_configure_units`, `document_dependencies`, `document_export_pdf`, `document_info`, `document_new`, `document_open`, `document_save`, `document_save_as`, `drawing_audit`, `drawing_extents`, `drawing_purge`
+
+### Query and object editing
+
+`object_copy`, `object_count`, `object_delete`, `object_get`, `object_intersections`, `object_list`, `object_measure`, `object_move`, `object_query`, `object_rotate`, `object_scale`, `object_set_properties`
+
+### Entity creation and dimensions
+
+`dimension_aligned`, `dimension_angular`, `dimension_diametric`, `dimension_linear`, `dimension_ordinate`, `dimension_radial`, `entity_create_arc`, `entity_create_circle`, `entity_create_line`, `entity_create_polyline`, `entity_create_text`, `hatch_create`
+
+### Layers, blocks and XREFs
+
+`block_create`, `block_insert`, `block_list`, `layer_create`, `layer_list`, `layer_set_current`, `layer_update_state`, `xref_attach`, `xref_detach`, `xref_list`, `xref_reload`, `xref_unload`
+
+### Layouts, viewports and views
+
+`layout_create`, `layout_list`, `layout_set_current`, `view_screenshot`, `view_set_direction`, `view_set_preset`, `view_set_visual_style`, `view_zoom_extents`, `view_zoom_window`, `viewport_create`, `viewport_delete`, `viewport_list`, `viewport_lock`, `viewport_set_scale`
+
+### Native ACIS 3D
+
+`solid_boolean`, `solid_create_primitive`, `solid_export`, `solid_extrude`, `solid_inspect`, `solid_revolve`, `solid_sweep`, `solid_transform`
+
+### Transactions and recovery
+
+`redo`, `transaction_begin`, `transaction_commit`, `transaction_rollback`, `undo`
+
+### Metadata
+
+`metadata_get`, `metadata_query`, `metadata_set`
+
+### Features and batches
+
+`batch_create_entities`, `batch_insert_blocks`, `batch_transform_entities`, `feature_execute`
 
 ## Current verified scale
 

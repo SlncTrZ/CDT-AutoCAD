@@ -17,14 +17,28 @@ lane has separate capabilities; other AutoCAD versions need their own acceptance
 
 ## Quickstart / MCP Client Configuration
 
+The provider is **not published on PyPI** — install it from a versioned
+checkout into its own environment, then point the MCP client at the installed
+`cdt-autocad.exe` binary. On Windows (from a checkout of this repo):
+
+```powershell
+git clone https://github.com/SlncTrZ/CDT-AutoCAD.git
+cd CDT-AutoCAD
+git checkout v.0.4.3
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install pip==26.1.2
+.\.venv\Scripts\python.exe -m pip install -r pylock.windows.toml
+.\.venv\Scripts\python.exe -m pip install --no-deps --no-build-isolation .
+```
+
 ### Claude Desktop (`claude_desktop_config.json`)
 
 ```json
 {
   "mcpServers": {
     "cdt-autocad": {
-      "command": "uvx",
-      "args": ["cdt-autocad-provider"],
+      "command": "C:\\path\\to\\CDT-AutoCAD\\.venv\\Scripts\\cdt-autocad.exe",
+      "args": ["--transport", "stdio"],
       "env": {
         "CDT_AUTOCAD_BACKEND": "com",
         "CDT_AUTOCAD_COM_PROGID": "AutoCAD.Application.26",
@@ -41,12 +55,17 @@ lane has separate capabilities; other AutoCAD versions need their own acceptance
 {
   "mcpServers": {
     "cdt-autocad": {
-      "command": "uvx",
-      "args": ["cdt-autocad-provider"]
+      "command": "C:\\path\\to\\CDT-AutoCAD\\.venv\\Scripts\\cdt-autocad.exe",
+      "args": ["--transport", "stdio"]
     }
   }
 }
 ```
+
+Replace `C:\path\to\CDT-AutoCAD` with the checkout path. Start AutoCAD in the
+same interactive user/session first; `attach_only` refuses when the
+application is unavailable. Publishing the package to PyPI (so a `uvx`
+quickstart could work) is a separate release decision, not part of this setup.
 
 ---
 

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import re
 import subprocess
 import tomllib
@@ -75,6 +76,47 @@ def test_tool_guide_header_matches_package_version():
     guide = (ROOT / "docs" / "TOOL_GUIDE.md").read_text(encoding="utf-8")
     header = next(line for line in guide.splitlines() if line.startswith("> Contract:"))
     assert f"Provider: `{version}`" in header
+
+
+def test_semantic_state_protocol_matches_package_version():
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"][
+        "version"
+    ]
+    protocol = (ROOT / "docs" / "SEMANTIC_STATE_PROTOCOL.md").read_text(encoding="utf-8")
+    match = re.search(
+        r"the current source identity is `(?P<version>[^`]+) / autocad-generic-v1 /",
+        protocol,
+    )
+    assert match is not None, "current source identity line missing from SEMANTIC_STATE_PROTOCOL.md"
+    assert match.group("version") == version
+
+
+def test_readme_quickstart_does_not_reference_unpublished_package():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "uvx cdt-autocad-provider" not in readme
+    assert "cdt-autocad.exe" in readme
+
+
+def test_tool_guide_names_every_public_tool():
+    server = (ROOT / "src" / "cdt_autocad" / "server.py").read_text(encoding="utf-8")
+    tree = ast.parse(server)
+    descriptions = None
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id == "_TOOL_DESCRIPTIONS"
+        ):
+            descriptions = ast.literal_eval(node.value)
+    assert descriptions, "_TOOL_DESCRIPTIONS literal not found in server.py"
+    guide = (ROOT / "docs" / "TOOL_GUIDE.md").read_text(encoding="utf-8")
+    missing = [
+        name
+        for name in descriptions
+        if f"`{name}`" not in guide and f"`{name}(" not in guide
+    ]
+    assert not missing, missing
 
 
 def test_native_bridge_version_has_one_source_of_truth():
