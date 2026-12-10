@@ -9,9 +9,9 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <AssemblyName>CDT.AutoCAD.Bridge</AssemblyName>
     <RootNamespace>CDT.AutoCAD.Bridge</RootNamespace>
-    <Version>0.1.0</Version>
-    <AssemblyVersion>0.1.0.0</AssemblyVersion>
-    <FileVersion>0.1.0.0</FileVersion>
+    <Version>0.8.6-d18</Version>
+    <AssemblyVersion>0.8.6.0</AssemblyVersion>
+    <FileVersion>0.8.6.0</FileVersion>
     <AutoCADInstallDir Condition="'$(AutoCADInstallDir)' == ''">C:\Program Files\Autodesk\AutoCAD 2027</AutoCADInstallDir>
   </PropertyGroup>
 

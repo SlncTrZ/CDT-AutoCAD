@@ -13,7 +13,7 @@
 
 ## Managed `.227` deployment
 
-The current managed service is `cdt-autocad.service`, running an immutable wheel built from exact tag `v.0.4.2` and serving authenticated Streamable HTTP at `http://127.0.0.1:8811/mcp`. Direct Gateway-adapter acceptance discovers all 87 tools with zero normalized drift. Production Gateway registration is active over authenticated Streamable HTTP. Gateway runtime reports the provider catalog ready; a source tag alone is still not proof of native AutoCAD readiness.
+The current managed service is `cdt-autocad.service`, running an immutable wheel built from exact tag `v.0.4.3` and serving authenticated Streamable HTTP at `http://127.0.0.1:8811/mcp`. Direct Gateway-adapter acceptance discovers all 87 tools with zero normalized drift. Production Gateway registration is INACTIVE as of 2026-12-10: the gateway (0.4.14) no longer advertises the `cdt-autocad` tool group after its upgrade, so the provider is reachable only via its direct HTTP port until the owner re-registers it (CDT audit 2026-12-10 §4 #1). Gateway runtime reports the provider catalog ready; a source tag alone is still not proof of native AutoCAD readiness.
 
 ## Auth-safe promotion / rollback
 

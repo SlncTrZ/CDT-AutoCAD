@@ -3,7 +3,7 @@
 > Operational start: 2026-09-12
 > Updated: 2026-10-10 +07:00
 > Current released source: `0.4.3 / autocad-generic-v1 / 87 tools`. Running provider identity must be queried separately.
-> Current native bridge candidate: `0.8.6-d18` · deployed DLL SHA-256 `13293B5E21F9E2B31A7B75D3EFFC107AB912F3C202AC70426CC65CBCB8C79070` · historical release `v0.4.0` (2026-10-07); current source release `v.0.4.2` (not evidence of native redeployment)
+> Current native bridge candidate: `0.8.6-d18` · deployed DLL SHA-256 `13293B5E21F9E2B31A7B75D3EFFC107AB912F3C202AC70426CC65CBCB8C79070` · historical release `v0.4.0` (2026-10-07); current source release `v.0.4.3` (not evidence of native redeployment)
 > Primary live lane: AutoCAD 2027 full / Windows x64 / Managed .NET `net10.0-windows`
 > Live gates: certified-at `9c69430` + 2026-09-30 + AutoCAD 2027/Windows x64, extended by affected-scoped requal at `a3faa7b` + 2026-10-06 and AC-P02 requal at `a69289f` + 2026-10-07 (smoke, 320-scale, 10k-scale, U1, D15–D18, hot-reload — see LIVE_ACCEPTANCE) — pending is an operational stamp, not a use prohibition; deployment health checks still govern each host/session
 > Operational incident OP-01 CLOSED 2026-10-07: AutoCAD PID 37688 Session 1, pipe present, backend port 8000 listen, health gates clean (tx=0, uncertainty=false, pending=0), no recovery required
@@ -26,7 +26,7 @@ Before starting a production/live session:
 6. `CDT_AUTOCAD_COM_PROGID=AutoCAD.Application.26`.
 7. `CDT_AUTOCAD_COM_ATTACH_POLICY=attach_only` unless an explicitly reviewed workflow requires otherwise.
 8. `CDT_AUTOCAD_ALLOWED_PATHS` contains only approved working roots.
-9. HTTP/supervisor transport has a non-empty `CDT_AUTOCAD_AUTH_TOKEN`.
+9. HTTP/supervisor transport has a non-empty `CDT_AUTOCAD_AUTH_TOKEN`. Rotate it only per `docs/TOKEN_ROTATION.md`.
 10. Non-loopback HTTP remains disabled unless `CDT_AUTOCAD_ALLOW_REMOTE_HTTP=true` was explicitly approved.
 11. No unresolved timeout uncertainty or pending recovery is present.
 12. The intended DWG/document is identified before the first mutation.
@@ -197,3 +197,5 @@ checkpoints follow the owner-disposition rule in section 6.
 
 This launch mode does not close native R3/R4, change preferred placement, or
 retire the local/legacy path without their separate live acceptance.
+
+> Managed `.227` deployment state, 2026-12-10: the `v0.4.3` stdio relay (`serve`) keeps the tunnel endpoint `http://127.0.0.1:18057` — that port is the `cdt-autocad-pilot-tunnel.service` forward to the workstation agent on `192.168.1.171:8057`, and the provider config only accepts loopback endpoints, so there is no alternate endpoint while the tunnel is down. Token/state files (`secrets/runtime-auth`, `state/pilot-binding.json`) were restored into `v0.4.3` from `v0.4.2` on 2026-12-10 (byte-identical copies, mode `0600`); the systemd HTTP service still reads them from `v0.4.2` via `autocad.env`, so do not delete `v0.4.2`. Allowed paths remain the pilot fixtures root only. Do NOT restart the tunnel or the service to verify this: live is OFF by owner order — restart the tunnel only on the owner's explicit decision (CDT audit 2026-12-10 §4 #3).

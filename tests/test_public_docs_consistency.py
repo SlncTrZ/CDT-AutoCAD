@@ -67,3 +67,26 @@ def test_current_autocad_operator_docs_do_not_present_rc_as_current():
     assert f"Current released source: `{version}" in runbook
     assert f"Current released source identity: `{version}" in acceptance
     assert "operating as an **RC/preview" not in runbook
+
+
+def test_tool_guide_header_matches_package_version():
+    package = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    version = package["project"]["version"]
+    guide = (ROOT / "docs" / "TOOL_GUIDE.md").read_text(encoding="utf-8")
+    header = next(line for line in guide.splitlines() if line.startswith("> Contract:"))
+    assert f"Provider: `{version}`" in header
+
+
+def test_native_bridge_version_has_one_source_of_truth():
+    bridge = (
+        ROOT / "native" / "CDT.AutoCAD.Bridge" / "BridgeConstants.cs"
+    ).read_text(encoding="utf-8")
+    match = re.search(r'BridgeVersion = "(?P<version>[^"]+)"', bridge)
+    assert match is not None
+    version = match.group("version")
+    csproj = (
+        ROOT / "native" / "CDT.AutoCAD.Bridge" / "CDT.AutoCAD.Bridge.csproj"
+    ).read_text(encoding="utf-8")
+    assert f"<Version>{version}</Version>" in csproj
+    runbook = (ROOT / "docs" / "OPERATIONS_RUNBOOK.md").read_text(encoding="utf-8")
+    assert version in runbook
