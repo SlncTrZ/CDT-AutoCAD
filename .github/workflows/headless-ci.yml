@@ -16,13 +16,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Python 3.11 legs dropped 2026-12-10: the PEP 751 lockfiles are
+        # resolved for 3.12 — caio 0.12.4 and cffi 2.1.1 ship cp312-only
+        # wheels, so `pip install -r pylock.*.toml` cannot select a wheel on
+        # 3.11 (run 48474042019). Regenerate the locks for 3.11 or narrow
+        # requires-python before re-adding a 3.11 leg.
         os: [ubuntu-latest, windows-latest]
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.12"]
         include:
           - os: ubuntu-latest
             lockfile: linux
+            venv-python: .venv/bin/python
           - os: windows-latest
             lockfile: windows
+            venv-python: .venv/Scripts/python.exe
 
     steps:
       - name: Checkout
@@ -33,25 +40,34 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Create isolated venv
+        # Install and check inside a venv, not the runner image's Python:
+        # the Windows image preinstalls pipx, which requires
+        # platformdirs>=4.12.2 while the lock pins 4.11.8, so a bare
+        # `pip check` fails on a conflict this repo does not own
+        # (run 48474042019, windows 3.12 leg). Inside the venv pipx is
+        # absent and `pip check` verifies only the locked tree.
+        run: python -m venv .venv
+
       - name: Install locked dependencies
         # PEP 751 lockfiles are the single source of truth for every
         # dependency (pip >= 25.1 reads pylock.*.toml). The project itself is
         # not in the lock, so it is installed separately with --no-deps.
         # pytest-cov is a CI-only verification tool, not an app dependency.
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r pylock.${{ matrix.lockfile }}.toml
-          python -m pip install --no-deps -e .
-          python -m pip install 'pytest-cov>=7,<8'
+          ${{ matrix.venv-python }} -m pip install --upgrade pip
+          ${{ matrix.venv-python }} -m pip install -r pylock.${{ matrix.lockfile }}.toml
+          ${{ matrix.venv-python }} -m pip install --no-deps -e .
+          ${{ matrix.venv-python }} -m pip install 'pytest-cov>=7,<8'
 
       - name: Check installed tree
-        run: python -m pip check
+        run: ${{ matrix.venv-python }} -m pip check
 
       - name: Compile
-        run: python -m compileall -q src scripts tests
+        run: ${{ matrix.venv-python }} -m compileall -q src scripts tests
 
       - name: Lint
-        run: python -m ruff check src scripts tests
+        run: ${{ matrix.venv-python }} -m ruff check src scripts tests
 
       - name: Full headless regression
         env:
@@ -59,7 +75,7 @@ jobs:
         # Measured 2026-12-10 on Linux/Python 3.12: 76% line coverage
         # (600 passed, 32 skipped). Gate at 70% so the suite has headroom
         # while regressions are still caught.
-        run: python -m pytest -q -p no:cacheprovider --cov=src/cdt_autocad --cov-report=term-missing --cov-fail-under=70
+        run: ${{ matrix.venv-python }} -m pytest -q -p no:cacheprovider --cov=src/cdt_autocad --cov-report=term-missing --cov-fail-under=70
 
   pyright:
     name: pyright type check (non-blocking)
