@@ -132,3 +132,13 @@ def test_native_bridge_version_has_one_source_of_truth():
     assert f"<Version>{version}</Version>" in csproj
     runbook = (ROOT / "docs" / "OPERATIONS_RUNBOOK.md").read_text(encoding="utf-8")
     assert version in runbook
+
+
+def test_security_and_support_match_package_version():
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"][
+        "version"
+    ]
+    security = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
+    assert f"| `{version}` | Current published stable release" in security
+    support = (ROOT / "SUPPORT.md").read_text(encoding="utf-8")
+    assert f"current package `{version}`" in support
