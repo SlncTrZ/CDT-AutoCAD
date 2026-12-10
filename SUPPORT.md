@@ -1,6 +1,6 @@
 # Support
 
-CDT-AutoCAD is operated as a stable product releases since `0.4.1 / autocad-generic-v1`; current package `0.4.3` (verify deployed version per host).
+CDT-AutoCAD is operated as a stable product releases since `0.4.1 / autocad-generic-v1`; current package `0.4.4` (verify deployed version per host).
 
 ## Supported operational lane
 

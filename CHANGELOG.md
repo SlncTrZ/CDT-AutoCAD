@@ -2,6 +2,13 @@
 
 All notable product and operational changes to CDT-AutoCAD are recorded here. Historical evidence files remain authoritative for the exact test conditions of their original checkpoints.
 
+## [0.4.4] - 2026-12-10
+
+- TDQS follow-through since 0.4.3: CI runs Python 3.12 only (3.11 legs dropped — lockfile dependencies have no 3.11 wheels) with venv-scoped install and `pip check`; install-from-source quickstart replaces the `uvx` route (package is not on PyPI).
+- Tool guide gains a tiered discovery workflow and a complete 87-tool inventory; `help`, `undo`, `redo` are documented single-segment naming exceptions with disambiguation statements.
+- SECURITY.md and SUPPORT.md now pin the current release version and are covered by the docs-consistency tests.
+- No MCP tool, contract (`autocad-generic-v1`), or native capability change. The managed `.227` service still runs the `v.0.4.3` build; deployment is separate from this source release.
+
 ## [0.4.3] - 2026-10-23
 
 - Adopt OSI-approved MIT License and update licensing notices.

@@ -6,7 +6,7 @@ CDT-AutoCAD controls a live CAD application and can mutate engineering data. Sec
 
 | Version | Security support |
 | --- | --- |
-| `0.4.3` | Current published stable release; primary production lane |
+| `0.4.4` | Current published stable release; primary production lane |
 | `0.4.1` | Prior patch release |
 | `0.4.0` | Baseline stable release |
 | `< 0.4.0` and older snapshots / historical checkpoints | Not supported unless reproduced on the current contract |
